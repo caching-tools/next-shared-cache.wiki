@@ -107,40 +107,35 @@ Below is a detailed walkthrough of how revalidation works in Next.js, including 
 
 ### Sequence Diagram
 
-Note: _CacheHandler and TagStore are kept separate for clarity. In practice, TagStore is stored within the cache._
+_Note: CacheHandler and TagStore are kept separate for clarity. In practice, TagStore is stored within the cache._
 
-<details>
-<summary>Sequence Diagram</summary>
+```mermaid
+sequenceDiagram
+    participant User
+    participant Next.js Server
+    participant Backend
+    participant CacheHandler
+    participant TagStore
 
-```
-participant User
-participant Next.js Server
-participant Backend
-participant CacheHandler
-participant TagStore
+    User->>Next.js Server: Request /user/123
+    Next.js Server->>Backend: Fetch data
+    Backend-->>Next.js Server: Return data
+    Next.js Server->>CacheHandler: Save fetch and page cache with tags
+    Next.js Server-->>User: Serve page
 
-User->>Next.js Server: Request /user/123
-Next.js Server->>Backend: Fetch data
-Backend-->>Next.js Server: Return data
-Next.js Server->>CacheHandler: Save fetch and page cache with tags
-Next.js Server-->>User: Serve page
+    User->>Next.js Server: Calls revalidatePath('/user/123')
+    Next.js Server->>TagStore: Mark implicit tags for /user/123
+    Next.js Server->>CacheHandler: Invalidate page cache
 
-User->>Next.js Server: Calls revalidatePath('/user/123')
-Next.js Server->>TagStore: Mark implicit tags for /user/123
-Next.js Server->>CacheHandler: Invalidate page cache
-
-User->>Next.js Server: Request /user/123 again
-Next.js Server->>CacheHandler: Check page cache (miss)
-Next.js Server->>CacheHandler: Check fetch cache
-CacheHandler->>TagStore: Are tags marked for revalidation?
-TagStore-->>CacheHandler: Yes
-CacheHandler->>CacheHandler: Invalidate fetch cache
-Next.js Server->>Backend: Fetch fresh data
-Backend-->>Next.js Server: Return updated data
-Next.js Server->>CacheHandler: Save new fetch and page cache
-Next.js Server-->>User: Serve updated page
+    User->>Next.js Server: Request /user/123 again
+    Next.js Server->>CacheHandler: Check page cache (miss)
+    Next.js Server->>CacheHandler: Check fetch cache
+    CacheHandler->>TagStore: Are tags marked for revalidation?
+    TagStore-->>CacheHandler: Yes
+    CacheHandler->>CacheHandler: Invalidate fetch cache
+    Next.js Server->>Backend: Fetch fresh data
+    Backend-->>Next.js Server: Return updated data
+    Next.js Server->>CacheHandler: Save new fetch and page cache
+    Next.js Server-->>User: Serve updated page
 ```
 
-</details>
-
-![revalidation](https://github.com/user-attachments/assets/ef5a2d09-ef19-4a08-80c3-a53d01d3fd12)
