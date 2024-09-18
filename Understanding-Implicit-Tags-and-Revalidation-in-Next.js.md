@@ -32,7 +32,7 @@ Implicit tags are generated based on the routing hierarchy of your Next.js appli
 - `_N_T_/user/layout`
 - `_N_T_/user/[id]/layout`
 - `_N_T_/user/[id]/page`
-- `/user/123`
+- `_N_T_/user/123`
 
 These tags represent the nested layouts and pages, allowing Next.js to manage associated cache entries.
 
